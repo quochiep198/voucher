@@ -1,0 +1,81 @@
+generator client {
+  provider             = "prisma-client-py"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id            String     @id
+  name          String
+  price         Float
+  originalPrice Float?
+  image         String
+  category      String
+  rating        Float      @default(5.0)
+  reviewsCount  Int        @default(0)
+  specs         Json
+  brand         String
+  description   String?
+  inSlider      Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  HomeBanners   HomeBanner[]
+}
+
+model SideBar {
+  id        String   @id @default(uuid())
+  label     String
+  value     String   @unique
+  iconName  String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Admin {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  password  String
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model VisitorLog {
+  id        String   @id @default(uuid())
+  visitorId String
+  visitDate DateTime @default(now())
+
+  @@unique([visitorId, visitDate])
+}
+
+model HomeBanner {
+  bannerType String  @id // "main" (Banner Chính), "sub" (Banner Phụ 1), "sub2", "sub3", "sub4"
+  productId  String
+  image      String  // URL/Base64 hình ảnh banner của sản phẩm
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Coupon {
+  id           String   @id @default(uuid())
+  code         String
+  discount     String
+  description  String
+  minOrder     Float?   @default(0)
+  maxDiscount  Float?
+  expiryDate   DateTime
+  campaignId   String?
+  shopName     String?
+  shopUrl      String?
+  affiliateUrl String?
+  platform     String   // "SHOPEE", "LAZADA", "TIKI", v.v.
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
